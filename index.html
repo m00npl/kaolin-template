@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAOLIN Network Status</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --arkiv-blue: #181EA9;
+            --arkiv-orange: #FE7445;
+            --black: #1F1F1F;
+            --white: #FFFFFF;
+            --gray-light: #F1F1F1;
+            --gray-neutral: #ACACAC;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            color: var(--black);
+            line-height: 1.6;
+            background: var(--white);
+        }
+
+        h1, h2, h3 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 60px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+        }
+
+        /* Header */
+        header {
+            padding: 64px 0;
+            text-align: center;
+            background: var(--white);
+        }
+
+        .logo {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: var(--arkiv-blue);
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: clamp(48px, 8vw, 80px);
+            line-height: 1;
+            margin-bottom: 1rem;
+            color: var(--black);
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: var(--gray-neutral);
+            font-weight: 400;
+            margin-bottom: 2rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--white);
+            border: 2px solid var(--arkiv-orange);
+            color: var(--arkiv-orange);
+            padding: 8px 20px;
+            border-radius: 24px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--arkiv-orange);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Section */
+        section {
+            padding: 64px 0;
+        }
+
+        section:nth-child(even) {
+            background: var(--gray-light);
+        }
+
+        .section-title {
+            font-size: clamp(32px, 5vw, 48px);
+            margin-bottom: 48px;
+            color: var(--black);
+        }
+
+        .section-title::before {
+            content: "[ ";
+            color: var(--arkiv-orange);
+        }
+
+        .section-title::after {
+            content: " ]";
+            color: var(--arkiv-orange);
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(24, 30, 169, 0.12);
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: var(--gray-neutral);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .card-value {
+            font-size: 16px;
+            color: var(--black);
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        /* Endpoint Card */
+        .endpoint-card {
+            background: var(--white);
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+
+        .endpoint-label {
+            font-size: 12px;
+            color: var(--gray-neutral);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .endpoint-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .endpoint-url {
+            flex: 1;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: var(--arkiv-blue);
+            font-weight: 600;
+            word-break: break-all;
+            padding: 12px 16px;
+            background: var(--gray-light);
+            border-radius: 12px;
+        }
+
+        .copy-btn {
+            padding: 12px 24px;
+            background: var(--arkiv-blue);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        .copy-btn:hover {
+            background: var(--arkiv-orange);
+            transform: scale(1.05);
+        }
+
+        .copy-btn.copied {
+            background: #10b981;
+        }
+
+        /* Service Cards */
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+        }
+
+        .service-card {
+            background: var(--white);
+            padding: 40px 32px;
+            border-radius: 24px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .service-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 32px rgba(254, 116, 69, 0.15);
+        }
+
+        .service-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            filter: grayscale(0.2);
+        }
+
+        .service-title {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--black);
+        }
+
+        .service-desc {
+            font-size: 14px;
+            color: var(--gray-neutral);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .service-btn {
+            display: inline-block;
+            padding: 12px 32px;
+            background: var(--white);
+            color: var(--arkiv-blue);
+            border: 2px solid var(--arkiv-blue);
+            border-radius: 24px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .service-btn:hover {
+            background: var(--arkiv-blue);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--black);
+            color: white;
+            padding: 64px 0;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            margin-bottom: 16px;
+            color: var(--arkiv-orange);
+        }
+
+        footer p {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        footer a {
+            color: var(--arkiv-orange);
+            text-decoration: none;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+
+        footer a:hover {
+            opacity: 0.8;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 36px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            section {
+                padding: 48px 0;
+            }
+
+            .endpoint-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .copy-btn {
+                width: 100%;
+            }
+        }
+
+        /* Truncate on mobile */
+        @media (max-width: 640px) {
+            .card-value.truncate::after {
+                content: attr(data-short);
+            }
+            .card-value.truncate .full {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">[ ARKIV ]</div>
+            <h1>KAOLIN NETWORK</h1>
+            <p class="subtitle">Status Dashboard</p>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Operational</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Network Information -->
+    <section>
+        <div class="container">
+            <h2 class="section-title">Network Information</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-label">Network ID</div>
+                    <div class="card-value">60138453025</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Standard Bridge Contract</div>
+                    <div class="card-value truncate" data-short="0xa85E...431f">
+                        <span class="full">0xa85E4E3C73E83C627C1a55E2f2B4e4794367431f</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RPC Endpoints -->
+    <section>
+        <div class="container">
+            <h2 class="section-title">RPC Endpoints</h2>
+
+            <div class="endpoint-card">
+                <div class="endpoint-label">HTTP RPC</div>
+                <div class="endpoint-content">
+                    <div class="endpoint-url">https://kaolin.hoodi.arkiv.network/rpc</div>
+                    <button class="copy-btn" onclick="copyToClipboard('https://kaolin.hoodi.arkiv.network/rpc', this)">Copy</button>
+                </div>
+            </div>
+
+            <div class="endpoint-card">
+                <div class="endpoint-label">WebSocket RPC</div>
+                <div class="endpoint-content">
+                    <div class="endpoint-url">wss://kaolin.hoodi.arkiv.network/rpc/ws</div>
+                    <button class="copy-btn" onclick="copyToClipboard('wss://kaolin.hoodi.arkiv.network/rpc/ws', this)">Copy</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Network Services -->
+    <section>
+        <div class="container">
+            <h2 class="section-title">Network Services</h2>
+            <div class="service-grid">
+                <div class="service-card">
+                    <div class="service-icon">💧</div>
+                    <h3 class="service-title">FAUCET</h3>
+                    <p class="service-desc">Get test tokens for development</p>
+                    <a href="#" class="service-btn" onclick="alert('Faucet service coming soon!'); return false;">Access Faucet</a>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🌉</div>
+                    <h3 class="service-title">BRIDGE MONITORING</h3>
+                    <p class="service-desc">Monitor cross-chain transactions</p>
+                    <a href="#" class="service-btn" onclick="alert('Bridge monitoring coming soon!'); return false;">View Bridge</a>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🔍</div>
+                    <h3 class="service-title">BLOCK EXPLORER</h3>
+                    <p class="service-desc">Explore blocks and transactions</p>
+                    <a href="#" class="service-btn" onclick="alert('Block explorer coming soon!'); return false;">Open Explorer</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-logo">[ ARKIV ]</div>
+            <p>Powered by <a href="https://arkiv.network" target="_blank">Arkiv Network</a></p>
+            <p style="margin-top: 8px;">© 2025 Arkiv Network. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function copyToClipboard(text, button) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                alert('Failed to copy to clipboard');
+            });
+        }
+
+        // Truncate address on mobile
+        function updateAddressTruncation() {
+            const width = window.innerWidth;
+            const addressElements = document.querySelectorAll('.truncate');
+
+            addressElements.forEach(el => {
+                if (width <= 640) {
+                    const fullAddress = el.querySelector('.full');
+                    if (fullAddress) {
+                        const addr = fullAddress.textContent;
+                        el.setAttribute('data-short', addr.substring(0, 6) + '...' + addr.substring(addr.length - 4));
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('resize', updateAddressTruncation);
+        updateAddressTruncation();
+    </script>
+</body>
+</html>

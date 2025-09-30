@@ -1,0 +1,7 @@
+services:
+  kaolin-web:
+    image: moonplkr/kaolin-hoodi:latest
+    ports:
+      - "8876:80"
+    restart: unless-stopped
+    container_name: kaolin-hoodi
